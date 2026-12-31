@@ -8,6 +8,8 @@ import {makeCoach} from './coach.js';
 import {makeRealism} from './realism.js';
 import {makeTrail} from './trail.js';
 import {awards} from './awards.js';
+import {makeLevel} from './level.js';
+const level=makeLevel();
 import {makeMission} from './mission.js';
 import {makeFun} from './fun.js';
 import {pad,makePad} from './pad.js';
@@ -360,7 +362,7 @@ function finish(){state='done';{const f=$('flagfx');f.classList.remove('go');voi
  if(cfg.champ)champ.award(result.order);result.stats={top:Math.round(stat.top*3.6),pass:stat.pass,hit:stat.hit};result.bonus=(items.on?items.bonus:0)+(cfg.ta?0:fun.bonus+mission.bonus);
  {const r=cars.find(c=>c.rival);result.rival=r?.name;result.beat=!!r&&order.indexOf(me)<order.indexOf(r);if(result.beat)result.bonus+=1500;}
  result.fresh=awards.check({ta:cfg.ta,surv:cfg.surv,item:items.on,place:me.place,pass:stat.pass,top:Math.round(stat.top*3.6),hit:stat.hit,beat:result.beat,missions:mission.done});result.fresh.forEach(a=>result.bonus+=a.pay);
- result.prize=cfg.ta?result.bonus:Math.round(PRIZE[me.place-1]*[.7,1,1.4][cfg.diff])+result.bonus;garage.earn(result.prize);
+ result.prize=cfg.ta?result.bonus:Math.round(PRIZE[me.place-1]*[.7,1,1.4][cfg.diff])+result.bonus;result.xp=level.gain({ta:cfg.ta,place:me.place,pass:stat.pass,hit:stat.hit,missions:mission.done});garage.earn(result.prize+result.xp.pay);
  toast(cfg.ta?'🏁 FINISH':'🏁 FINISH  P'+me.place);$('hud').hidden=true;endT=3.5;}
 function ceremony(){ghost.off();toast('');$('radiotxt').textContent='';if(cfg.ta){showResult();return;}state='podium';skPos.fill(0);skG.attributes.position.needsUpdate=true;cars.forEach(c=>c.root.visible=false);stage=podium(scene,result.order.slice(0,3));
  const w=result.order[0];cfg.winner=(w.player?'나':w.name)+' 우승!';intro.play('podium',camera,me,cars,cfg,showResult);}
@@ -368,10 +370,11 @@ function showResult(){state='result';const R=result,row=(n,c,v)=>`<div class="${
  let html=`<h2>${cfg.ta?'⏱ 타임어택':cfg.surv?(R.place===1?'👑 최후의 1인':'💀 '+R.place+'위 탈락'):R.place===1?'🏆 우승':'P'+R.place+' 피니시'}</h2><p>${cfg.surv?'':'총 '+fmt(R.time)+' · '}베스트 랩 ${fmt(R.best)} · 역대 ${fmt(R.saved)}<br><strong>상금 +${R.prize.toLocaleString()} CR</strong>${R.bonus?' (보너스 '+R.bonus.toLocaleString()+')':''}</p>`;
  if(!cfg.ta&&R.stats){const S=R.stats,pts=(13-R.place)*5+Math.min(S.pass,10)*3+(S.hit?Math.max(0,10-S.hit*3):15),g=pts>=85?'S':pts>=65?'A':pts>=45?'B':'C';html+=`<div class="report"><b class="g${g}">${g}</b><span>최고속<em>${S.top}</em></span><span>추월<em>${S.pass}</em></span><span>충돌<em>${S.hit}</em></span></div>`;}
  {const next=CARS.filter(c=>!garage.owns(c.id)).sort((a,b)=>a.price-b.price)[0];if(next&&!cfg.ta){const k=Math.min(1,garage.money/next.price);html+=`<div class="nextcar${k>=1?' ready':''}"><i style="width:${k*100|0}%"></i><span>${k>=1?'🔓 '+next.name+' 살 수 있어! (MY CAR)':'다음 차 '+next.name+'까지 '+(next.price-garage.money).toLocaleString()+' CR'}</span></div>`;}}
+ html+=R.xp.html;
  if(R.rival)html+=`<p class="rivalr">⚔ 라이벌 ${R.rival} ${R.beat?'격파! +1,500':'에게 졌어'}</p>`;if(R.fresh?.length)html+=`<div class="awards">${R.fresh.map(a=>`<span class="award">${a.name} +${a.pay.toLocaleString()}</span>`).join('')}</div>`;
  if(!cfg.ta)html+=`<div class="tbl cls">${R.order.map((c,i)=>row(i+1,c,R.gaps[i])).join('')}</div>`;
  if(cfg.champ){const t=champ.table(cars);html+=`<h3>${champ.over?'최종 순위 — 챔피언 '+(t[0].c.player?'나! 👑':t[0].c.name):'챔피언십 '+champ.round+'/'+ROUNDS.length}</h3><div class="tbl">${t.map((x,i)=>row(i+1,x.c,x.p+'pt')).join('')}</div>`;}
- $('result').innerHTML=html;$('rep').hidden=rec.length<5;$('again').textContent=cfg.champ?(champ.over?'새 시즌 시작':'다음 라운드'):'다시 레이스';$('end').hidden=false;}
+ $('result').innerHTML=html;$('end').dataset.place=cfg.ta?0:R.place;$('rep').hidden=rec.length<5;$('again').textContent=cfg.champ?(champ.over?'새 시즌 시작':'다음 라운드'):'다시 레이스';$('end').hidden=false;}
 function startReplay(){if(rec.length<5)return;feel.reset();pitReset();sft.reset();state='replay';stage?.dispose();stage=null;ghost.off();cars.forEach(c=>c.root.visible=!c.out);firstPerson(false);camera.near=.3;$('end').hidden=true;$('rbar').hidden=false;camera.clearViewOffset();rec.start();}
 function stopReplay(){state='result';$('rbar').hidden=true;$('end').hidden=false;camPos.set(0,0,0);}
 $('rep').onclick=startReplay;$('rstop').onclick=stopReplay;
