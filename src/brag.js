@@ -6,5 +6,5 @@ export function brag({renderer,draw,info}){
  const text=(s,x,y,size,col='#fff')=>{g.font=`italic 900 ${size}px Arial`;g.fillStyle=col;g.fillText(s,x,y,1080-x-40);};
  g.fillStyle='#ff1524';g.fillRect(60,830,14,200);text(info.title,100,960,130);text(info.track,102,1022,44,'#ffd21f');
  info.rows.forEach(([n,v],i)=>{text(n,80+i*340,1100,32,'#8d97ad');text(v,80+i*340,1160,56);});
- text('이 기록 깰 수 있어?',80,1260,58);text('SPEED',760,90,56);text('F1',950,90,56,'#ff1524');
+ text('이 기록 깰 수 있어?',80,1260,58);text('mylove150509-spec.github.io/Speed-f1',80,1320,34,'#8fe3ff');text('SPEED',760,90,56);text('F1',950,90,56,'#ff1524');
  return c.toDataURL('image/jpeg',.9);}
